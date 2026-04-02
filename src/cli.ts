@@ -44,6 +44,8 @@ program
   .option('--max-tokens <number>', 'Maximum tokens to generate (default: 8096)')
   .option('--template <id>', 'Use a built-in template (@card-deck, @kanban, @swot-matrix, @timeline, @org-chart)')
   .option('--mode <mode>', 'Generation mode: standard, template (extract template + content), compile (template + content → excalidraw)', 'standard')
+  .option('--auto-extract', 'Automatically detect patterns and extract template + content files after generation')
+  .option('--output-prefix <prefix>', 'Output file prefix when using --auto-extract (generates .excalidraw, .template.json, .content.json)')
   .action(async (options) => {
     // Handle --list-providers
     if (options.listProviders) {
@@ -419,6 +421,63 @@ program
     }
   });
 
+// Auto-extract template from generated Excalidraw
+async function autoExtractTemplate(
+  excalidrawJson: any,
+  outputPrefix?: string
+): Promise<void> {
+  try {
+    console.error('\n🔍 Auto-detecting patterns for template extraction...');
+    
+    // Import required modules
+    const { extractTemplateAndContent, generateOutputFiles } = await import('./template-extractor.js');
+    
+    // Extract template and content
+    const result = extractTemplateAndContent(excalidrawJson);
+    
+    // Check confidence - only save if patterns were detected with sufficient confidence
+    const confidence = result.template.metadata.description.includes('0.') 
+      ? parseFloat(result.template.metadata.description.match(/[\d.]+/)?.[0] || '0')
+      : 1.0;
+    
+    if (result.statistics.contentItems < 2) {
+      console.error('ℹ️  No repeated patterns detected. Skipping template extraction.');
+      console.error('   (At least 2 similar items needed to create a template)');
+      return;
+    }
+    
+    console.error(`✅ Detected ${result.statistics.contentItems} items with ${result.statistics.templateComponents} components`);
+    console.error(`   Confidence: ${(confidence * 100).toFixed(0)}%`);
+    
+    // Generate output paths
+    const prefix = outputPrefix || 'extracted';
+    const paths = generateOutputFiles(result, prefix);
+    
+    // Save template
+    await fs.writeFile(
+      paths.templatePath,
+      JSON.stringify(result.template, null, 2)
+    );
+    console.error(`📄 Template saved: ${paths.templatePath}`);
+    
+    // Save content
+    await fs.writeFile(
+      paths.contentPath,
+      JSON.stringify(result.content, null, 2)
+    );
+    console.error(`📄 Content saved: ${paths.contentPath}`);
+    
+    console.error('\n✨ Auto-extraction complete!');
+    console.error('   You can now:');
+    console.error(`   • Edit content: ${paths.contentPath}`);
+    console.error(`   • Recompile: ascii2board compile -t ${paths.templatePath} -c ${paths.contentPath}`);
+    
+  } catch (error) {
+    console.error('⚠️  Auto-extraction failed:', (error as Error).message);
+    console.error('   The .excalidraw file was still saved successfully.');
+  }
+}
+
 // Standard generation function
 async function standardGeneration(options: any) {
   // Validate input options
@@ -428,6 +487,7 @@ async function standardGeneration(options: any) {
     console.error('Examples:');
     console.error('  ascii2board --file ./board.md --output ./board.excalidraw');
     console.error('  ascii2board --describe "kanban board with 3 columns"');
+    console.error('  ascii2board --file cards.md --auto-extract --output-prefix my-cards');
     console.error('');
     console.error('  # Extract template from generated board:');
     console.error('  ascii2board extract -f board.excalidraw -o my-template');
@@ -477,10 +537,19 @@ async function standardGeneration(options: any) {
 
     // Step 4: Write output
     const prettyJson = JSON.stringify(parsedJson || JSON.parse(jsonString), null, 2);
+    
+    // Determine output path
+    const outputPath = options.output || (options.outputPrefix ? `${options.outputPrefix}.excalidraw` : undefined);
+    
     await writeOutput(prettyJson, {
-      output: options.output,
+      output: outputPath,
       open: options.open,
     });
+    
+    // Step 5: Auto-extract template if requested
+    if (options.autoExtract && parsedJson) {
+      await autoExtractTemplate(parsedJson as any, options.outputPrefix);
+    }
 
   } catch (error) {
     console.error(`Error: ${(error as Error).message}`);

@@ -82,6 +82,27 @@ Generate 30 question cards instantly:
 ascii2board compile -t @card-deck -c cards.content.json -o cards.excalidraw
 ```
 
+### 5. Auto-Extract Templates (New!)
+
+Automatically detect patterns and extract templates after generation:
+
+```bash
+# Generate and auto-extract template from cards
+ascii2board --file cards.md --auto-extract --output-prefix my-cards
+
+# Generates 3 files:
+# - my-cards.excalidraw (full board)
+# - my-cards.template.json (reusable template)
+# - my-cards.content.json (editable content)
+
+# Now you can edit the content and recompile:
+ascii2board compile -t my-cards.template.json \
+  -c my-cards.content.json \
+  -o updated-cards.excalidraw
+```
+
+The `--auto-extract` option intelligently detects when your board contains repeated patterns (like cards, boxes, or columns) and automatically creates a template system for you.
+
 ## Template System (New!)
 
 The template system allows you to:
