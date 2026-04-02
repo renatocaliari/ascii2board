@@ -152,42 +152,6 @@ ascii2board templates
 | **OpenRouter** | `OPENROUTER_API_KEY` | `google/gemma-3-27b-it:free` | Free models available |
 | **MiniMax** | `MINIMAX_API_KEY` | `MiniMax-Text-01` | M2.7 and others |
 
-## Example: Ecoautoria Game Cards
-
-Generate all cards for the Ecoautoria narrative game:
-
-```bash
-# Generate action cards (10 cards)
-ascii2board compile -t @card-deck \
-  -c ecoautoria-action.content.json \
-  -o ecoautoria-action.excalidraw
-
-# Generate context cards (10 cards)
-ascii2board compile -t @card-deck \
-  -c ecoautoria-context.content.json \
-  -o ecoautoria-context.excalidraw
-
-# Generate perception cards (10 cards)
-ascii2board compile -t @card-deck \
-  -c ecoautoria-perception.content.json \
-  -o ecoautoria-perception.excalidraw
-
-# Generate seals cards (35 cards, 7 columns)
-ascii2board compile -t @card-deck \
-  -c ecoautoria-seals.content.json \
-  --columns 7 \
-  -o ecoautoria-seals.excalidraw
-
-# Merge everything with the game board
-ascii2board merge \
-  -i board.excalidraw \
-     action.excalidraw \
-     context.excalidraw \
-     perception.excalidraw \
-     seals.excalidraw \
-  --outfile ecoautoria-complete-game.excalidraw
-```
-
 ## Development
 
 ```bash
