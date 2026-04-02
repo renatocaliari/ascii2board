@@ -1,0 +1,40 @@
+{
+  "name": "ascii2board",
+  "version": "1.0.0",
+  "description": "Convert ASCII art board descriptions into Excalidraw JSON using multiple AI providers",
+  "main": "dist/cli.js",
+  "bin": {
+    "ascii2board": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "excalidraw",
+    "ascii",
+    "board",
+    "cli",
+    "diagram",
+    "ai"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "ai": "^4.0.0",
+    "@ai-sdk/fireworks": "^0.0.1",
+    "@ai-sdk/openai": "^1.0.0",
+    "@ai-sdk/anthropic": "^1.0.0",
+    "commander": "^12.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0",
+    "tsx": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
